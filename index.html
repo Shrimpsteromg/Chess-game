@@ -1,30 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chess Game</title>
+    <title>Chess Test</title>
 
     <link rel="stylesheet"
           href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
 
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #222;
+            color: white;
+            text-align: center;
+        }
+
+        #board {
+            width: 500px;
+            margin: 20px auto;
+        }
+    </style>
 </head>
 <body>
 
-    <h1>♟ Chess Game</h1>
+    <h1>Chess Test</h1>
 
     <div id="board"></div>
-
-    <div id="status"></div>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
-
-    <script src="script.js"></script>
+    <script>
+        Chessboard('board', 'start');
+    </script>
 
 </body>
 </html>
