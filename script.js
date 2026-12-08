@@ -65,12 +65,12 @@ var config = {
 
 board = Chessboard('board', config);
 
-document
-    .getElementById('resetBtn')
-    .addEventListener('click', function () {
-        game.reset();
-        board.start();
-        updateStatus();
-    });
+document.getElementById('resetBtn').addEventListener('click', function () {
+    game = new Chess();
+
+    board.position('start');
+
+    updateStatus();
+});
 
 updateStatus();
