@@ -72,5 +72,3 @@ document.getElementById('resetBtn').addEventListener('click', function () {
 
     updateStatus();
 });
-
-updateStatus();
