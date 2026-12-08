@@ -1,69 +1,76 @@
-const game = new Chess();
+var board = null;
+var game = new Chess();
 
-const statusEl = document.getElementById('status');
-const fenEl = document.getElementById('fen');
-const pgnEl = document.getElementById('pgn');
+function onDragStart(source, piece) {
 
-function updateStatus() {
-    let status = '';
-
-    const moveColor = game.turn() === 'w' ? 'White' : 'Black';
-
-    if (game.in_checkmate()) {
-        status = `Game Over, ${moveColor} is in checkmate.`;
-    } else if (game.in_draw()) {
-        status = 'Game Over, Draw.';
-    } else {
-        status = `${moveColor} to move`;
-
-        if (game.in_check()) {
-            status += `, ${moveColor} is in check`;
-        }
+    if (game.game_over()) {
+        return false;
     }
 
-    statusEl.textContent = status;
-    fenEl.textContent = `FEN: ${game.fen()}`;
-    pgnEl.textContent = `PGN: ${game.pgn()}`;
+    if (
+        (game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+        (game.turn() === 'b' && piece.search(/^w/) !== -1)
+    ) {
+        return false;
+    }
 }
 
-const board = Chessboard('board', {
+function onDrop(source, target) {
+
+    var move = game.move({
+        from: source,
+        to: target,
+        promotion: 'q'
+    });
+
+    if (move === null) {
+        return 'snapback';
+    }
+
+    updateStatus();
+}
+
+function onSnapEnd() {
+    board.position(game.fen());
+}
+
+function updateStatus() {
+
+    var moveColor = game.turn() === 'w' ? 'White' : 'Black';
+
+    var status = '';
+
+    if (game.in_checkmate()) {
+        status = 'Game Over. ' + moveColor + ' is in checkmate.';
+    } else if (game.in_draw()) {
+        status = 'Game Over. Draw.';
+    } else {
+        status = moveColor + ' to move';
+
+        if (game.in_check()) {
+            status += ' (Check)';
+        }
+    }
+
+    document.getElementById('status').innerHTML = status;
+}
+
+var config = {
     draggable: true,
     position: 'start',
+    onDragStart: onDragStart,
+    onDrop: onDrop,
+    onSnapEnd: onSnapEnd
+};
 
-    onDragStart: function(source, piece) {
-        if (game.game_over()) return false;
+board = Chessboard('board', config);
 
-        if (
-            (game.turn() === 'w' && piece.search(/^b/) !== -1) ||
-            (game.turn() === 'b' && piece.search(/^w/) !== -1)
-        ) {
-            return false;
-        }
-    },
-
-    onDrop: function(source, target) {
-        const move = game.move({
-            from: source,
-            to: target,
-            promotion: 'q'
-        });
-
-        if (move === null) {
-            return 'snapback';
-        }
-
+document
+    .getElementById('resetBtn')
+    .addEventListener('click', function () {
+        game.reset();
+        board.start();
         updateStatus();
-    },
-
-    onSnapEnd: function() {
-        board.position(game.fen());
-    }
-});
-
-document.getElementById('resetBtn').addEventListener('click', () => {
-    game.reset();
-    board.start();
-    updateStatus();
-});
+    });
 
 updateStatus();
