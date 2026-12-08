@@ -65,10 +65,8 @@ var config = {
 
 board = Chessboard('board', config);
 
-document.getElementById('resetBtn').addEventListener('click', function () {
-    game = new Chess();
-
+document.getElementById('resetBtn').onclick = function () {
+    game.reset();
     board.position('start');
-
     updateStatus();
-});
+};
