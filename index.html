@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chess Game</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+
+<style>
+body{
+    background:#1e1e1e;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+#board{
+    width:600px;
+    max-width:95vw;
+    margin:auto;
+}
+
+#status{
+    margin-top:20px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+#controls{
+    margin-top:20px;
+}
+
+button{
+    padding:10px 20px;
+    font-size:16px;
+    border:none;
+    background:#4CAF50;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#45a049;
+}
+</style>
+</head>
+<body>
+
+<h1>♟ Chess</h1>
+
+<div id="board"></div>
+
+<div id="status">
+White to move
+</div>
+
+<div id="controls">
+<button onclick="resetGame()">New Game</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+
+<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+
+<script>
+const game = new Chess();
+
+let board = Chessboard("board", {
+    draggable: true,
+    position: "start",
+
+    onDragStart: onDragStart,
+    onDrop: onDrop,
+    onSnapEnd: onSnapEnd
+});
+
+function onDragStart(source, piece) {
+
+    if (game.game_over()) return false;
+
+    if (
+        (game.turn() === "w" && piece.search(/^b/) !== -1) ||
+        (game.turn() === "b" && piece.search(/^w/) !== -1)
+    ) {
+        return false;
+    }
+}
+
+function onDrop(source, target) {
+
+    let move = game.move({
+        from: source,
+        to: target,
+        promotion: "q"
+    });
+
+    if (move === null) {
+        return "snapback";
+    }
+
+    updateStatus();
+}
+
+function onSnapEnd() {
+    board.position(game.fen());
+}
+
+function updateStatus() {
+
+    let status = "";
+
+    if (game.in_checkmate()) {
+
+        status =
+            "🏆 Checkmate! " +
+            (game.turn() === "w"
+            ? "Black wins!"
+            : "White wins!");
+
+    } else if (game.in_draw()) {
+
+        status = "🤝 Draw!";
+
+    } else {
+
+        status =
+            (game.turn() === "w"
+            ? "⚪ White"
+            : "⚫ Black") +
+            " to move";
+
+        if (game.in_check()) {
+            status += " - CHECK!";
+        }
+    }
+
+    document.getElementById("status")
+        .textContent = status;
+}
+
+function resetGame() {
+    game.reset();
+    board.start();
+    updateStatus();
+}
+
+updateStatus();
+</script>
+
+</body>
+</html>
